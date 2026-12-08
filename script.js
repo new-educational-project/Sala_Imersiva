@@ -35,10 +35,21 @@ function renderAxes(){$('axisGrid').replaceChildren();axes.forEach(([label,quest
 function showQuestion(){if(axisSelected===null)return;const [label,q]=axes[axisSelected];$('questionAxis').textContent=label.toLocaleUpperCase('pt-BR');$('questionText').textContent=q;$('questionSpeaker').textContent=current===null?'':names[current];showScreen('question');}
 function setTheme(t){if(!themes.some(x=>x[0]===t))return;selectedTheme=t;document.documentElement.dataset.theme=t;document.querySelectorAll('[name=theme]').forEach(x=>x.checked=x.value===t);}
 for(const [id,label,colors] of themes){const l=document.createElement('label');l.className='theme-choice';const inp=document.createElement('input');inp.type='radio';inp.name='theme';inp.value=id;inp.addEventListener('change',()=>setTheme(id));const content=document.createElement('span');const b=document.createElement('b');b.textContent=label;const sw=document.createElement('span');sw.className='swatches';colors.forEach(c=>{const i=document.createElement('i');i.style.background=c;sw.append(i);});content.append(b,sw);l.append(inp,content);$('themeChoices').append(l);}
-function showControl(){clearTimeout(closeTimer);$('control').hidden=false;$('boardHit').setAttribute('aria-expanded','true');}
-function hideControl(){clearTimeout(closeTimer);$('control').hidden=true;$('boardHit').setAttribute('aria-expanded','false');}
+// Closing the overlay can expose the board directly under the cursor. Do not
+// reopen from that synthetic pointerenter; require the cursor to leave first.
+let boardHoverBlocked=false, pointerPosition=null;
+function pointerInsideBoard(p){if(!p)return false;const r=$('boardHit').getBoundingClientRect();return r.width>0&&r.height>0&&p.x>=r.left&&p.x<r.right&&p.y>=r.top&&p.y<r.bottom;}
+document.addEventListener('pointermove',e=>{pointerPosition={x:e.clientX,y:e.clientY};if(boardHoverBlocked&&!pointerInsideBoard(pointerPosition))boardHoverBlocked=false;},{passive:true});
+function showControl(){if(boardHoverBlocked)return;clearTimeout(closeTimer);$('control').hidden=false;$('boardHit').setAttribute('aria-expanded','true');}
+function hideControl(){clearTimeout(closeTimer);if(!$('control').hidden&&pointerInsideBoard(pointerPosition))boardHoverBlocked=true;$('control').hidden=true;$('boardHit').setAttribute('aria-expanded','false');}
 function scheduleClose(){clearTimeout(closeTimer);closeTimer=setTimeout(()=>{if(!$('control').matches(':hover')&&!$('control').contains(document.activeElement))hideControl();},500);}
-$('boardHit').addEventListener('pointerenter',showControl);$('boardHit').addEventListener('pointerleave',scheduleClose);$('boardHit').addEventListener('focus',showControl);$('boardHit').addEventListener('click',showControl);$('control').addEventListener('pointerenter',()=>clearTimeout(closeTimer));$('control').addEventListener('pointerleave',scheduleClose);$('closeControl').addEventListener('click',hideControl);
+$('boardHit').addEventListener('pointerenter',showControl);
+$('boardHit').addEventListener('pointerleave',e=>{if($('control').hidden&&!pointerInsideBoard({x:e.clientX,y:e.clientY}))boardHoverBlocked=false;scheduleClose();});
+$('boardHit').addEventListener('focus',showControl);
+$('boardHit').addEventListener('click',()=>{boardHoverBlocked=false;showControl();});
+$('control').addEventListener('pointerenter',()=>clearTimeout(closeTimer));
+$('control').addEventListener('pointerleave',scheduleClose);
+$('closeControl').addEventListener('click',e=>{e.stopPropagation();if(e.detail>0)pointerPosition={x:e.clientX,y:e.clientY};hideControl();});
 $('spin').addEventListener('click',spin);$('wheelHit').addEventListener('click',spin);$('closeResult').addEventListener('click',hideResult);$('interact').addEventListener('click',openAxes);$('confirm').addEventListener('click',showQuestion);$('backAxes').addEventListener('click',()=>showScreen('axes'));document.querySelectorAll('.return').forEach(x=>x.addEventListener('click',()=>showScreen('room')));
 $('reset').addEventListener('click',()=>{if(spinning)return;drawn=[];current=null;rotation=0;renderWheel();renderStatus();hideControl();});
 $('editNames').addEventListener('click',()=>{if(spinning)return;const fields=$('namesFields');fields.replaceChildren();names.forEach((n,i)=>{const l=document.createElement('label');l.textContent=`${['Fundo, centro','Fundo, direita','Frente, direita','Frente, centro','Frente, esquerda','Fundo, esquerda'][i]}`;const inp=document.createElement('input');inp.value=n;inp.required=true;inp.maxLength=36;l.append(inp);fields.append(l);});hideControl();$('namesDialog').showModal();});
