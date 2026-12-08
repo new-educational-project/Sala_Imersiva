@@ -1,0 +1,23 @@
+SALA IMERSIVA • FORMADORES EM AÇÃO • V3.0
+
+PUBLICAÇÃO NO GITHUB PAGES
+1. Extraia o ZIP.
+2. Envie todos os arquivos extraídos para a raiz do repositório.
+3. Em Settings > Pages, configure a publicação pela branch principal e pasta / (root).
+4. Abra o endereço publicado. Também é possível abrir index.html localmente.
+Não há dependências externas nem necessidade de servidor próprio.
+
+COMO USAR
+- Clique na roleta ou em GIRAR A ROLETA. Há seis participantes e não há repetição na mesma rodada.
+- A seta e o cenário ficam fixos; o disco gira e para no participante sorteado.
+- Azul: disponível. Verde: último sorteio. Sem neon: já sorteado anteriormente.
+- Três segundos após a parada, aparece o nome, com confetes e efeitos de luz (sem animações para quem utiliza preferência de movimento reduzido).
+- Interagir abre os nove eixos. Escolha somente um e confirme. SALA IMERSIVA retorna à roleta sem perder o histórico da rodada.
+- Passe o mouse sobre o quadro à direita para abrir o painel de controle. Em telas sensíveis ao toque, toque no quadro. Escolha a estética, baixe os DOCX, edite nomes ou reinicie a rodada.
+- A identidade padrão é Moderno Tecnológico. A troca de tema não muda o cenário.
+- A rodada é mantida enquanto a página permanece aberta; recarregar a página inicia outra rodada.
+
+OBSERVAÇÕES
+O nome Marcos foi inferido do exemplo de diálogo fornecido e da inicial M na imagem marcada. Ele pode ser editado no painel.
+SALA_IMERSIVA.png é uma conversão sem redesenho da imagem WEBP não marcada fornecida. O disco interativo é uma camada SVG sobre a superfície da roleta.
+O catálogo original V2 está incluído. Eixos_e_Questoes.docx e script.js contêm as nove perguntas disparadoras oficiais, transcritas integralmente da tabela fornecida em 08/12/2026. Nesta atualização foram alteradas apenas as perguntas e a documentação correspondente; cenário, estilos e funcionamento foram preservados.
